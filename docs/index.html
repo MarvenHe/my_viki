@@ -11,6 +11,20 @@
   <!-- 💡 加入这行代码：引入 Prism 主题 -->
   <!-- 这里使用的是 "GitHub" 风格，和 GitHub 的代码样式几乎一样 -->
   <link rel="stylesheet" href="//cdn.jsdelivr.net/npm/prismjs@1/themes/prism-github.min.css">
+
+  <style>
+    /* 侧边栏左右留白，避免文字和图标贴边 */
+    .sidebar-nav { padding: 0 24px; box-sizing: border-box; }
+    .sidebar-nav ul { padding-left: 12px; }
+
+    /* 分类可点击展开/收起 */
+    .sidebar-group-title { display: flex; justify-content: space-between; align-items: center; cursor: pointer; user-select: none; padding: 8px 2px; font-weight: 600; }
+    .sidebar-group-title:hover { color: var(--theme-color, #42b983); }
+    .sidebar-group-arrow { font-size: 12px; transition: transform 0.2s; }
+    .sidebar-group.collapsed .sidebar-group-arrow { transform: rotate(-90deg); }
+    .sidebar-group.collapsed .sidebar-group-body { display: none; }
+    .sidebar-group-body { padding-left: 6px; }
+  </style>
 </head>
   
 <body>
@@ -23,7 +37,50 @@
       sidebar: '_sidebar.md', // 显式指定文件名
       subMaxLevel: 2,      // 侧边栏自动抓取标题层级，2表示抓取到二级标题
       search: 'auto',      // 开启全文搜索
-      coverpage: false      // 封面页（可选） 开启| 关闭
+      coverpage: false,     // 封面页（可选） 开启| 关闭
+      plugins: [
+        // 将侧边栏的 ### 分类改为可点击折叠的分组
+        function (hook) {
+          var expanded = {}; // 记录每个分类的展开状态
+          hook.doneEach(function () {
+            var nav = document.querySelector('.sidebar-nav');
+            if (!nav) return;
+            // 路由切换后 docsify 会重新生成侧边栏内容，此时重新分组
+            if (nav.querySelector('h3')) {
+              var current = null;
+              Array.prototype.slice.call(nav.children).forEach(function (el) {
+                if (el.tagName === 'H3') {
+                  var key = el.textContent.trim();
+                  var group = document.createElement('div');
+                  group.className = 'sidebar-group collapsed';
+                  group.setAttribute('data-key', key);
+                  var title = document.createElement('div');
+                  title.className = 'sidebar-group-title';
+                  title.innerHTML = '<span>' + key + '</span><span class="sidebar-group-arrow">▾</span>';
+                  var body = document.createElement('div');
+                  body.className = 'sidebar-group-body';
+                  group.appendChild(title);
+                  group.appendChild(body);
+                  title.addEventListener('click', function () {
+                    var collapsed = group.classList.toggle('collapsed');
+                    expanded[key] = !collapsed;
+                  });
+                  nav.replaceChild(group, el);
+                  current = body;
+                } else if (current) {
+                  current.appendChild(el);
+                }
+              });
+            }
+            // 恢复展开状态，并自动展开当前页面所在的分类
+            Array.prototype.slice.call(nav.querySelectorAll('.sidebar-group')).forEach(function (group) {
+              var key = group.getAttribute('data-key');
+              if (group.querySelector('a.active')) expanded[key] = true;
+              group.classList.toggle('collapsed', !expanded[key]);
+            });
+          });
+        }
+      ]
     }
   </script>
   <!-- 引入 docsify 核心脚本 -->
