@@ -1,6 +1,6 @@
 ## Github 仓库使用
 
-### 关联本地仓库与 GitHub 远程仓库
+## 关联本地仓库与 GitHub 远程仓库
 
 如果已经有一个本地项目，需要将其与 GitHub 上创建的仓库进行关联。<br>
 
@@ -18,7 +18,7 @@ bash终端符> `git remote add origin https://github.com/你的GitHub用户名/m
 <br>
 <br>
 
-### 本地修改内容并推送到 GitHub
+## 本地修改内容并推送到 GitHub
 当你对本地代码进行了修改，可以按照以下流程将更改同步到 GitHub。<br>
 
 ##### 1.查看文件状态 / 查看哪些文件被修改了。<br>
@@ -39,7 +39,7 @@ bash终端符> `git status`<br>
 <br>
 <br>
 
-### 后续推送
+## 推送变更
 以后再有修改，重复 第 2 步 (add) -> 第 3 步 (commit) -> git push 即可。<br>
 git bash终端执行:<br>
 `git add .`  #载入变更<br>
@@ -48,7 +48,7 @@ git bash终端执行:<br>
 <br>
 <br>
 
-### 拉取同步
+## 拉取同步
 如果直接在 GitHub 网页上修改了内容（例如编辑了文件、合并了 Pull Request 等），<br>
 这些更改会反映在远程仓库中，而本地仓库并没有自动同步这些变化。<br>
 为了保持本地仓库与远程仓库的一致性，需要手动从远程仓库拉取（Pull）最新的更改。<br>
